@@ -1,17 +1,43 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import {
   Row, Col, Card, Input, Button, Table, InputNumber, Select, Space,
-  Typography, Divider, message, Modal, Tag
+  Typography, Divider, message, Tag, Avatar, Image
 } from 'antd'
-import { PlusOutlined, DeleteOutlined, BarcodeOutlined } from '@ant-design/icons'
+import {
+  DeleteOutlined, BarcodeOutlined, PictureOutlined, ShoppingCartOutlined
+} from '@ant-design/icons'
 import { productService } from '../services/productService.js'
 import { saleService } from '../services/saleService.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useSync } from '../context/SyncContext.jsx'
 import { PAYMENT_METHODS } from '../utils/constants.js'
+import { khqrService } from '../services/khqrService.js'
+import KhqrModal from '../components/payment/KhqrModal.jsx'
 
 const { Title, Text } = Typography
 const { Search } = Input
+
+const PLACEHOLDER = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIGZpbGw9IiNmMGYwZjAiLz48dGV4dCB4PSI1MCUiIHk9IjUwJSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2JmYmZiZiIgZm9udC1zaXplPSIxMCI+Tm8gSW1hZ2U8L3RleHQ+PC9zdmc+'
+
+function ProductThumb({ imageUrl, size = 40 }) {
+  if (imageUrl) {
+    return (
+      <Image
+        src={imageUrl}
+        alt="product"
+        width={size}
+        height={size}
+        style={{ objectFit: 'cover', borderRadius: 6 }}
+        fallback={PLACEHOLDER}
+        preview={false}
+      />
+    )
+  }
+  return (
+    <Avatar shape="square" size={size} icon={<PictureOutlined />}
+      style={{ background: '#f0f0f0', color: '#bfbfbf' }} />
+  )
+}
 
 export default function SalesPage() {
   const { user } = useAuth()
@@ -24,22 +50,24 @@ export default function SalesPage() {
   const [loading, setLoading] = useState(false)
   const [searchResults, setSearchResults] = useState([])
   const [searching, setSearching] = useState(false)
+  const [khqrCurrency, setKhqrCurrency] = useState('USD')
+  const [khqrModal, setKhqrModal] = useState({ open: false, paymentId: null, qrString: null, expiresAt: null })
 
   const subtotal = cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0)
   const total = Math.max(0, subtotal - discount)
   const change = amountTendered - total
 
   const searchProduct = async (value) => {
-    if (!value) return
+    if (!value) { setSearchResults([]); return }
     setSearching(true)
     try {
-      // Try barcode first
-      if (/^\d+$/.test(value)) {
+      if (/^\d{8,}$/.test(value)) {
         const product = await productService.getByBarcode(value)
         addToCart(product)
+        setSearchResults([])
         return
       }
-      const result = await productService.getAll({ search: value, size: 10 })
+      const result = await productService.getAll({ search: value, size: 12 })
       setSearchResults(result.content || [])
     } catch {
       setSearchResults([])
@@ -60,6 +88,7 @@ export default function SalesPage() {
         productId: product.id,
         productName: product.name,
         sku: product.sku,
+        imageUrl: product.imageUrl || null,
         unitPrice: Number(product.unitPrice),
         quantity: 1,
         discount: 0,
@@ -82,7 +111,13 @@ export default function SalesPage() {
     if (paymentMethod === 'CASH' && amountTendered < total) {
       message.warning('Amount tendered is less than total'); return
     }
-
+    if (paymentMethod === 'KHQR' && !isOnline) {
+      message.error('KHQR requires an internet connection'); return
+    }
+    if (paymentMethod === 'KHQR') {
+      await initiateKhqrSale()
+      return
+    }
     setLoading(true)
     const payload = {
       locationId: user.locationId,
@@ -96,7 +131,6 @@ export default function SalesPage() {
       discountAmount: discount,
       amountTendered: paymentMethod === 'CASH' ? amountTendered : total,
     }
-
     try {
       if (isOnline) {
         const sale = await saleService.create(payload)
@@ -115,30 +149,91 @@ export default function SalesPage() {
     }
   }
 
+  const initiateKhqrSale = async () => {
+    setLoading(true)
+    try {
+      const salePayload = {
+        locationId: user.locationId,
+        items: cart.map(i => ({
+          productId: i.productId,
+          quantity: i.quantity,
+          unitPrice: i.unitPrice,
+          discount: i.discount || 0,
+        })),
+        paymentMethod: 'KHQR',
+        discountAmount: discount,
+        amountTendered: total,
+      }
+      const sale = await saleService.create(salePayload)
+      const khqr = await khqrService.initiate({
+        saleId: sale.id,
+        currency: khqrCurrency,
+        amount: total,
+      })
+      setKhqrModal({ open: true, paymentId: khqr.paymentId, qrString: khqr.qrString, expiresAt: khqr.expiresAt })
+    } catch (err) {
+      message.error(err.response?.data?.message || 'Failed to initiate KHQR payment')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleKhqrSuccess = () => {
+    setKhqrModal({ open: false, paymentId: null, qrString: null, expiresAt: null })
+    message.success('KHQR payment received!')
+    setCart([])
+    setDiscount(0)
+    setAmountTendered(0)
+  }
+
+  const handleKhqrClose = () => {
+    setKhqrModal({ open: false, paymentId: null, qrString: null, expiresAt: null })
+  }
+
   const cartColumns = [
-    { title: 'Product', dataIndex: 'productName', key: 'name' },
+    {
+      title: '',
+      dataIndex: 'imageUrl',
+      key: 'img',
+      width: 52,
+      render: (url) => <ProductThumb imageUrl={url} size={36} />,
+    },
+    {
+      title: 'Product',
+      key: 'name',
+      render: (_, r) => (
+        <Space direction="vertical" size={0}>
+          <Text strong style={{ fontSize: 13 }}>{r.productName}</Text>
+          <Text type="secondary" style={{ fontSize: 11 }}>{r.sku}</Text>
+        </Space>
+      ),
+    },
     {
       title: 'Price',
       dataIndex: 'unitPrice',
       key: 'price',
-      render: v => `$${v.toFixed(2)}`,
+      width: 90,
+      render: v => `฿${v.toLocaleString('th-TH', { minimumFractionDigits: 2 })}`,
     },
     {
       title: 'Qty',
       key: 'qty',
+      width: 90,
       render: (_, r) => (
-        <InputNumber min={1} value={r.quantity} size="small"
+        <InputNumber min={1} value={r.quantity} size="small" style={{ width: 70 }}
           onChange={v => updateQuantity(r.productId, v)} />
       ),
     },
     {
       title: 'Total',
       key: 'total',
-      render: (_, r) => `$${(r.unitPrice * r.quantity).toFixed(2)}`,
+      width: 100,
+      render: (_, r) => `฿${(r.unitPrice * r.quantity).toLocaleString('th-TH', { minimumFractionDigits: 2 })}`,
     },
     {
       title: '',
       key: 'del',
+      width: 44,
       render: (_, r) => (
         <Button danger size="small" icon={<DeleteOutlined />}
           onClick={() => removeFromCart(r.productId)} />
@@ -149,8 +244,8 @@ export default function SalesPage() {
   return (
     <Row gutter={16} style={{ height: '100%' }}>
       {/* Left: Product Search */}
-      <Col xs={24} lg={14}>
-        <Card title="Products">
+      <Col xs={24} lg={15}>
+        <Card title={<Space><ShoppingCartOutlined />Products</Space>}>
           <Search
             placeholder="Search product name or scan barcode"
             prefix={<BarcodeOutlined />}
@@ -159,46 +254,61 @@ export default function SalesPage() {
             enterButton
             size="large"
             allowClear
+            onChange={e => { if (!e.target.value) setSearchResults([]) }}
           />
+
+          {/* Search results grid */}
           {searchResults.length > 0 && (
-            <div style={{ marginTop: 8 }}>
+            <Row gutter={[8, 8]} style={{ marginTop: 12 }}>
               {searchResults.map(p => (
-                <Card
-                  key={p.id}
-                  size="small"
-                  style={{ marginBottom: 4, cursor: 'pointer' }}
-                  onClick={() => addToCart(p)}
-                  hoverable
-                >
-                  <Space>
-                    <Text strong>{p.name}</Text>
-                    <Tag>{p.sku}</Tag>
-                    <Text type="success">${Number(p.unitPrice).toFixed(2)}</Text>
-                  </Space>
-                </Card>
+                <Col key={p.id} xs={12} sm={8} md={6}>
+                  <Card
+                    size="small"
+                    hoverable
+                    onClick={() => addToCart(p)}
+                    bodyStyle={{ padding: 8, textAlign: 'center' }}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <div style={{ marginBottom: 6, display: 'flex', justifyContent: 'center' }}>
+                      <ProductThumb imageUrl={p.imageUrl} size={56} />
+                    </div>
+                    <Text strong style={{ fontSize: 12, display: 'block' }}
+                      ellipsis={{ tooltip: p.name }}>
+                      {p.name}
+                    </Text>
+                    <Text type="secondary" style={{ fontSize: 11 }}>{p.sku}</Text>
+                    <div>
+                      <Text type="success" style={{ fontSize: 13, fontWeight: 600 }}>
+                        ฿{Number(p.unitPrice).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                      </Text>
+                    </div>
+                  </Card>
+                </Col>
               ))}
-            </div>
+            </Row>
           )}
 
-          <Divider style={{ margin: '16px 0' }}>Cart</Divider>
+          <Divider style={{ margin: '16px 0 8px' }}>
+            Cart {cart.length > 0 && <Tag color="blue">{cart.length} items</Tag>}
+          </Divider>
           <Table
             dataSource={cart}
             columns={cartColumns}
             rowKey="productId"
             pagination={false}
             size="small"
-            locale={{ emptyText: 'No items in cart' }}
+            locale={{ emptyText: 'No items in cart — search and add products above' }}
           />
         </Card>
       </Col>
 
       {/* Right: Payment Panel */}
-      <Col xs={24} lg={10}>
+      <Col xs={24} lg={9}>
         <Card title="Payment">
           <Space direction="vertical" style={{ width: '100%' }} size="middle">
             <Row justify="space-between">
               <Text>Subtotal:</Text>
-              <Text strong>${subtotal.toFixed(2)}</Text>
+              <Text strong>฿{subtotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</Text>
             </Row>
             <Row justify="space-between" align="middle">
               <Text>Discount:</Text>
@@ -206,14 +316,16 @@ export default function SalesPage() {
                 min={0} max={subtotal}
                 value={discount}
                 onChange={v => setDiscount(v || 0)}
-                prefix="$"
-                style={{ width: 120 }}
+                prefix="฿"
+                style={{ width: 130 }}
               />
             </Row>
-            <Divider style={{ margin: '8px 0' }} />
+            <Divider style={{ margin: '4px 0' }} />
             <Row justify="space-between">
               <Title level={4} style={{ margin: 0 }}>Total:</Title>
-              <Title level={4} style={{ margin: 0, color: '#1677ff' }}>${total.toFixed(2)}</Title>
+              <Title level={4} style={{ margin: 0, color: '#1677ff' }}>
+                ฿{total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+              </Title>
             </Row>
 
             <Select
@@ -221,8 +333,27 @@ export default function SalesPage() {
               onChange={setPaymentMethod}
               style={{ width: '100%' }}
               size="large"
-              options={Object.entries(PAYMENT_METHODS).map(([k, v]) => ({ value: k, label: v }))}
+              options={Object.entries(PAYMENT_METHODS).map(([k, v]) => ({
+                value: k,
+                label: v,
+                disabled: k === 'KHQR' && !isOnline,
+              }))}
             />
+
+            {paymentMethod === 'KHQR' && (
+              <Row justify="space-between" align="middle">
+                <Text>Currency:</Text>
+                <Select
+                  value={khqrCurrency}
+                  onChange={setKhqrCurrency}
+                  style={{ width: 130 }}
+                  options={[
+                    { value: 'USD', label: 'USD ($)' },
+                    { value: 'KHR', label: 'KHR (៛)' },
+                  ]}
+                />
+              </Row>
+            )}
 
             {paymentMethod === 'CASH' && (
               <>
@@ -232,14 +363,14 @@ export default function SalesPage() {
                     min={0}
                     value={amountTendered}
                     onChange={v => setAmountTendered(v || 0)}
-                    prefix="$"
+                    prefix="฿"
                     style={{ width: 140 }}
                   />
                 </Row>
                 <Row justify="space-between">
                   <Text>Change:</Text>
-                  <Text strong style={{ color: change >= 0 ? '#3f8600' : '#cf1322' }}>
-                    ${change.toFixed(2)}
+                  <Text strong style={{ color: change >= 0 ? '#3f8600' : '#cf1322', fontSize: 16 }}>
+                    ฿{change.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                   </Text>
                 </Row>
               </>
@@ -258,6 +389,16 @@ export default function SalesPage() {
           </Space>
         </Card>
       </Col>
+      <KhqrModal
+        open={khqrModal.open}
+        paymentId={khqrModal.paymentId}
+        qrString={khqrModal.qrString}
+        expiresAt={khqrModal.expiresAt}
+        currency={khqrCurrency}
+        amount={total}
+        onSuccess={handleKhqrSuccess}
+        onClose={handleKhqrClose}
+      />
     </Row>
   )
 }
