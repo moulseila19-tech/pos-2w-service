@@ -25,7 +25,7 @@ Integrate KHQR (Cambodia QR payment standard) via ABA Bank's PayWay API into the
 | R6 | QR auto-expires after 5 minutes — payment marked FAILED, cashier notified |
 | R7 | Cashier can manually cancel KHQR payment at any time |
 | R8 | KHQR is blocked (disabled) when device is offline |
-| R9 | Duplicate initiation on the same sale/order returns existing PENDING QR |
+| R9 | Duplicate initiation on the same sale/order returns existing PENDING **KHQR** payment's QR (other payment methods are ignored) |
 | R10 | All ABA API errors are logged to `payments.gateway_response` |
 
 ---
@@ -160,7 +160,7 @@ Topic: `/topic/payment/{paymentId}`
 Add to `application.properties`:
 
 ```properties
-aba.payway.base-url=https://checkout.payway.com.kh/api/v1
+aba.payway.base-url=https://checkout.payway.com.kh/api/v1  # Confirm with ABA merchant documentation
 aba.payway.merchant-id=${ABA_MERCHANT_ID}
 aba.payway.api-key=${ABA_API_KEY}
 aba.payway.khqr.poll-interval-ms=3000
