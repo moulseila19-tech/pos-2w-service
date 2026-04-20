@@ -48,6 +48,13 @@ public class KhqrPaymentService {
 
     @Transactional
     public KhqrInitiateResponse initiate(KhqrInitiateRequest req) {
+        // R9: return existing PENDING KHQR payment if one exists (avoids duplicate ABA call)
+        Optional<Payment> existing = findExistingPending(req);
+        if (existing.isPresent()) {
+            Payment p = existing.get();
+            return new KhqrInitiateResponse(p.getId(), p.getQrString(), p.getQrExpiresAt());
+        }
+
         Sale sale = null;
         Order order = null;
         String description;
@@ -61,12 +68,6 @@ public class KhqrPaymentService {
             description = "Order #" + req.getOrderId();
         } else {
             throw new IllegalArgumentException("Either saleId or orderId must be provided");
-        }
-
-        Optional<Payment> existing = findExistingPending(req);
-        if (existing.isPresent()) {
-            Payment p = existing.get();
-            return new KhqrInitiateResponse(p.getId(), p.getQrString(), p.getQrExpiresAt());
         }
 
         String txnId = "POS-" + UUID.randomUUID().toString().replace("-", "").substring(0, 16).toUpperCase();

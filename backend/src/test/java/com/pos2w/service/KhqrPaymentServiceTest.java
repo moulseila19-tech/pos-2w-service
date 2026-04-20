@@ -82,15 +82,11 @@ class KhqrPaymentServiceTest {
         req.setCurrency("USD");
         req.setAmount(new BigDecimal("25.00"));
 
-        Sale sale = new Sale();
-        sale.setId(1L);
-
         Payment existing = new Payment();
         existing.setId(99L);
         existing.setQrString("existing-qr-string");
         existing.setQrExpiresAt(LocalDateTime.now().plusMinutes(3));
 
-        when(saleRepository.findById(1L)).thenReturn(Optional.of(sale));
         when(paymentRepository.findPendingKhqrBySaleId(1L)).thenReturn(Optional.of(existing));
 
         KhqrInitiateResponse response = service.initiate(req);
