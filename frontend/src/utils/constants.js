@@ -1,6 +1,7 @@
 export const PAYMENT_METHODS = {
   CASH: 'Cash',
   CARD_QR: 'Card / QR',
+  KHQR: 'KHQR (ABA)',
   ONLINE_GATEWAY: 'Online Gateway',
   STORE_CREDIT: 'Store Credit',
 }
