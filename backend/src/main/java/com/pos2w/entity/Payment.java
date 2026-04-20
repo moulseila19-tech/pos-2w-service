@@ -43,4 +43,16 @@ public class Payment {
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    @Column(length = 3)
+    private String currency = "USD";
+
+    @Column
+    private LocalDateTime qrExpiresAt;
+
+    @Column(length = 100)
+    private String abaTransactionId;
+
+    @Column(columnDefinition = "TEXT")
+    private String qrString;
 }
