@@ -1,0 +1,118 @@
+<h2>Online Store Layout</h2>
+<p class="subtitle">Which layout feels right for your customer store?</p>
+
+<div class="cards">
+
+  <!-- Option A -->
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f8f9fa;padding:12px;border-radius:6px;">
+      <div style="display:flex;gap:8px;height:160px;">
+        <div style="width:28%;background:#e0e7ff;border-radius:4px;padding:8px;font-size:10px;color:#4f46e5;">
+          <div style="font-weight:bold;margin-bottom:6px;">Categories</div>
+          <div style="background:#c7d2fe;border-radius:3px;padding:3px 5px;margin-bottom:4px;">All</div>
+          <div style="padding:3px 5px;margin-bottom:4px;">Electronics</div>
+          <div style="padding:3px 5px;margin-bottom:4px;">Food</div>
+          <div style="padding:3px 5px;margin-bottom:4px;">Clothing</div>
+          <div style="padding:3px 5px;">Health</div>
+        </div>
+        <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:4px;padding:6px;font-size:9px;text-align:center;">
+            <div style="background:#f3f4f6;height:40px;border-radius:3px;margin-bottom:4px;"></div>
+            <div style="font-weight:bold;">Product</div>
+            <div style="color:#6b7280;">$12.00</div>
+          </div>
+          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:4px;padding:6px;font-size:9px;text-align:center;">
+            <div style="background:#f3f4f6;height:40px;border-radius:3px;margin-bottom:4px;"></div>
+            <div style="font-weight:bold;">Product</div>
+            <div style="color:#6b7280;">$8.00</div>
+          </div>
+          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:4px;padding:6px;font-size:9px;text-align:center;">
+            <div style="background:#f3f4f6;height:40px;border-radius:3px;margin-bottom:4px;"></div>
+            <div style="font-weight:bold;">Product</div>
+            <div style="color:#6b7280;">$25.00</div>
+          </div>
+          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:4px;padding:6px;font-size:9px;text-align:center;">
+            <div style="background:#f3f4f6;height:40px;border-radius:3px;margin-bottom:4px;"></div>
+            <div style="font-weight:bold;">Product</div>
+            <div style="color:#6b7280;">$5.00</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Sidebar + Grid</h3>
+      <p>Category filter on the left, product grid on the right. Clean and easy to browse by category.</p>
+    </div>
+  </div>
+
+  <!-- Option B -->
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f8f9fa;padding:12px;border-radius:6px;">
+      <div style="height:160px;">
+        <div style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap;">
+          <div style="background:#1677ff;color:#fff;border-radius:12px;padding:2px 8px;font-size:9px;">All</div>
+          <div style="background:#f3f4f6;border-radius:12px;padding:2px 8px;font-size:9px;">Electronics</div>
+          <div style="background:#f3f4f6;border-radius:12px;padding:2px 8px;font-size:9px;">Food</div>
+          <div style="background:#f3f4f6;border-radius:12px;padding:2px 8px;font-size:9px;">Clothing</div>
+          <div style="background:#f3f4f6;border-radius:12px;padding:2px 8px;font-size:9px;">Health</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:4px;padding:6px;font-size:9px;text-align:center;">
+            <div style="background:#f3f4f6;height:36px;border-radius:3px;margin-bottom:4px;"></div>
+            <div style="font-weight:bold;">Product</div>
+            <div style="color:#6b7280;">$12.00</div>
+          </div>
+          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:4px;padding:6px;font-size:9px;text-align:center;">
+            <div style="background:#f3f4f6;height:36px;border-radius:3px;margin-bottom:4px;"></div>
+            <div style="font-weight:bold;">Product</div>
+            <div style="color:#6b7280;">$8.00</div>
+          </div>
+          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:4px;padding:6px;font-size:9px;text-align:center;">
+            <div style="background:#f3f4f6;height:36px;border-radius:3px;margin-bottom:4px;"></div>
+            <div style="font-weight:bold;">Product</div>
+            <div style="color:#6b7280;">$25.00</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Top Tabs + Full Grid</h3>
+      <p>Category chips across the top, full-width product grid below. More space for products, works great on mobile.</p>
+    </div>
+  </div>
+
+  <!-- Option C -->
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f8f9fa;padding:12px;border-radius:6px;">
+      <div style="height:160px;">
+        <div style="background:linear-gradient(135deg,#1677ff,#0958d9);border-radius:6px;padding:10px;color:#fff;font-size:10px;margin-bottom:8px;">
+          <div style="font-weight:bold;font-size:13px;">POS 2 Ways Store</div>
+          <div style="opacity:0.85;margin-bottom:6px;">Fresh products, fast delivery</div>
+          <div style="background:#fff;color:#1677ff;border-radius:10px;padding:2px 8px;display:inline-block;font-weight:bold;">Shop Now</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:4px;padding:5px;font-size:8px;text-align:center;">
+            <div style="background:#f3f4f6;height:28px;border-radius:3px;margin-bottom:3px;"></div>
+            <div style="font-weight:bold;">Product</div>
+            <div style="color:#6b7280;">$12.00</div>
+          </div>
+          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:4px;padding:5px;font-size:8px;text-align:center;">
+            <div style="background:#f3f4f6;height:28px;border-radius:3px;margin-bottom:3px;"></div>
+            <div style="font-weight:bold;">Product</div>
+            <div style="color:#6b7280;">$8.00</div>
+          </div>
+          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:4px;padding:5px;font-size:8px;text-align:center;">
+            <div style="background:#f3f4f6;height:28px;border-radius:3px;margin-bottom:3px;"></div>
+            <div style="font-weight:bold;">Product</div>
+            <div style="color:#6b7280;">$25.00</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Hero Banner + Grid</h3>
+      <p>Store banner at the top with a Shop Now button, category tabs, then product grid. Most like a real e-commerce site.</p>
+    </div>
+  </div>
+
+</div>

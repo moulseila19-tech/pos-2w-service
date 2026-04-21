@@ -1,0 +1,105 @@
+<h2>Checkout Flow</h2>
+<p class="subtitle">How should customers complete their order?</p>
+
+<div class="cards">
+
+  <!-- Option A: Single page -->
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f8f9fa;padding:12px;border-radius:6px;height:180px;">
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:6px;padding:10px;font-size:9px;height:100%;box-sizing:border-box;">
+        <div style="font-weight:bold;color:#1677ff;margin-bottom:8px;font-size:11px;">🛒 Checkout</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+          <div>
+            <div style="color:#6b7280;margin-bottom:2px;">Full Name *</div>
+            <div style="background:#f3f4f6;border-radius:3px;padding:3px 6px;">Seila</div>
+          </div>
+          <div>
+            <div style="color:#6b7280;margin-bottom:2px;">Phone *</div>
+            <div style="background:#f3f4f6;border-radius:3px;padding:3px 6px;">012 345 678</div>
+          </div>
+        </div>
+        <div style="margin-bottom:6px;">
+          <div style="color:#6b7280;margin-bottom:2px;">Fulfillment</div>
+          <div style="display:flex;gap:4px;">
+            <div style="background:#e0f2fe;border:1px solid #1677ff;border-radius:3px;padding:2px 6px;color:#1677ff;">📍 Pickup</div>
+            <div style="background:#f3f4f6;border-radius:3px;padding:2px 6px;">🚚 Delivery</div>
+          </div>
+        </div>
+        <div style="margin-bottom:6px;">
+          <div style="color:#6b7280;margin-bottom:2px;">Payment</div>
+          <div style="display:flex;gap:4px;">
+            <div style="background:#e0f2fe;border:1px solid #1677ff;border-radius:3px;padding:2px 6px;color:#1677ff;">📱 KHQR</div>
+            <div style="background:#f3f4f6;border-radius:3px;padding:2px 6px;">🏪 Pay in-store</div>
+          </div>
+        </div>
+        <div style="background:#1677ff;color:#fff;border-radius:4px;padding:4px;text-align:center;font-weight:bold;">Place Order</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Single Page Checkout</h3>
+      <p>All fields on one page: name, phone, pickup/delivery, payment. Fast and simple.</p>
+    </div>
+  </div>
+
+  <!-- Option B: 2-step -->
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f8f9fa;padding:12px;border-radius:6px;height:180px;">
+      <div style="font-size:9px;height:100%;">
+        <!-- Step indicator -->
+        <div style="display:flex;align-items:center;gap:4px;margin-bottom:8px;">
+          <div style="background:#1677ff;color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;">1</div>
+          <div style="flex:1;height:2px;background:#1677ff;"></div>
+          <div style="background:#f3f4f6;color:#9ca3af;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;">2</div>
+          <div style="flex:1;height:2px;background:#e5e7eb;"></div>
+          <div style="background:#f3f4f6;color:#9ca3af;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;">✓</div>
+        </div>
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:6px;padding:10px;">
+          <div style="font-weight:bold;margin-bottom:6px;">Step 1: Your Info & Delivery</div>
+          <div style="color:#6b7280;margin-bottom:3px;">Name & Phone</div>
+          <div style="background:#f3f4f6;border-radius:3px;padding:3px 6px;margin-bottom:6px;">Seila · 012 345 678</div>
+          <div style="display:flex;gap:4px;margin-bottom:8px;">
+            <div style="background:#e0f2fe;border:1px solid #1677ff;border-radius:3px;padding:2px 6px;color:#1677ff;">📍 Pickup</div>
+            <div style="background:#f3f4f6;border-radius:3px;padding:2px 6px;">🚚 Delivery</div>
+          </div>
+          <div style="background:#1677ff;color:#fff;border-radius:4px;padding:3px;text-align:center;">Next → Payment</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — 2-Step Checkout</h3>
+      <p>Step 1: name, phone, pickup/delivery. Step 2: review order + choose payment. Cleaner for mobile.</p>
+    </div>
+  </div>
+
+  <!-- Option C: Cart drawer -->
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f8f9fa;padding:12px;border-radius:6px;height:180px;">
+      <div style="display:flex;gap:6px;height:100%;font-size:9px;">
+        <!-- Store in background -->
+        <div style="flex:1;background:#fff;border:1px solid #e5e7eb;border-radius:6px;padding:8px;opacity:0.5;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+            <div style="background:#f3f4f6;height:40px;border-radius:3px;"></div>
+            <div style="background:#f3f4f6;height:40px;border-radius:3px;"></div>
+            <div style="background:#f3f4f6;height:40px;border-radius:3px;"></div>
+            <div style="background:#f3f4f6;height:40px;border-radius:3px;"></div>
+          </div>
+        </div>
+        <!-- Drawer -->
+        <div style="width:55%;background:#fff;border:1px solid #1677ff;border-radius:6px;padding:8px;">
+          <div style="font-weight:bold;color:#1677ff;margin-bottom:6px;">🛒 Your Cart (2)</div>
+          <div style="border-bottom:1px solid #f3f4f6;padding-bottom:4px;margin-bottom:4px;">
+            <div style="display:flex;justify-content:space-between;"><span>USB-C Hub</span><span>$12</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Coffee Beans</span><span>$8</span></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-weight:bold;margin-bottom:4px;"><span>Total</span><span>$20</span></div>
+          <div style="background:#1677ff;color:#fff;border-radius:4px;padding:3px;text-align:center;">Checkout →</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Cart Drawer + Checkout</h3>
+      <p>Slide-out cart drawer shows items while browsing. Click Checkout to open full checkout form. Most familiar e-commerce pattern.</p>
+    </div>
+  </div>
+
+</div>
