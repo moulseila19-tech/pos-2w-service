@@ -1,5 +1,5 @@
 import React from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, Navigate } from 'react-router-dom'
 import { Result, Button, Card, Typography, Divider } from 'antd'
 import { CheckCircleOutlined } from '@ant-design/icons'
 
@@ -10,8 +10,7 @@ export default function ConfirmationPage() {
   const navigate = useNavigate()
 
   if (!state?.orderNumber) {
-    navigate('/store')
-    return null
+    return <Navigate to="/store" replace />
   }
 
   const { orderNumber, items = [], total = 0, paid = false } = state

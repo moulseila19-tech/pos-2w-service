@@ -1,12 +1,12 @@
 import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Navigate } from 'react-router-dom'
 import {
   Form, Input, Radio, Button, Card, Divider, Alert, Typography,
 } from 'antd'
 import { useCart } from '../../context/CartContext.jsx'
 import { publicOrderService } from '../../services/publicOrderService.js'
 import KhqrModal from '../../components/payment/KhqrModal.jsx'
-import { khqrService } from '../../services/khqrService.js'
+import { publicKhqrService } from '../../services/publicKhqrService.js'
 
 const { Title, Text } = Typography
 
@@ -19,8 +19,7 @@ export default function CheckoutPage() {
   const [khqrData, setKhqrData] = useState(null)
 
   if (items.length === 0) {
-    navigate('/store')
-    return null
+    return <Navigate to="/store" replace />
   }
 
   async function handleSubmit(values) {
@@ -37,7 +36,7 @@ export default function CheckoutPage() {
       })
 
       if (values.paymentMethod === 'KHQR') {
-        const khqrResp = await khqrService.initiate({
+        const khqrResp = await publicKhqrService.initiate({
           orderId: resp.orderId,
           currency: 'USD',
           amount: total,
