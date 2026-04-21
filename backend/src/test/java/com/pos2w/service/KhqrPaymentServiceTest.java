@@ -132,7 +132,7 @@ class KhqrPaymentServiceTest {
         assertThat(payment.getStatus()).isEqualTo("FAILED");
         verify(messagingTemplate).convertAndSend(
                 eq("/topic/payment/10"),
-                argThat(e -> ((KhqrPaymentEvent) e).getStatus().equals("CANCELLED"))
+                (Object) argThat(e -> ((KhqrPaymentEvent) e).getStatus().equals("CANCELLED"))
         );
     }
 
@@ -153,7 +153,7 @@ class KhqrPaymentServiceTest {
         verify(pollingScheduler).cancel(10L);
         verify(messagingTemplate).convertAndSend(
                 eq("/topic/payment/10"),
-                argThat(e -> ((KhqrPaymentEvent) e).getStatus().equals("COMPLETED"))
+                (Object) argThat(e -> ((KhqrPaymentEvent) e).getStatus().equals("COMPLETED"))
         );
     }
 
