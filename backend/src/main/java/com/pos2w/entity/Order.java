@@ -53,6 +53,24 @@ public class Order {
     @Column(nullable = false, length = 20)
     private String syncStatus = "SYNCED";
 
+    @Column(length = 150)
+    private String customerName;
+
+    @Column(length = 30)
+    private String customerPhone;
+
+    @Column(columnDefinition = "TEXT")
+    private String deliveryAddress;
+
+    @Column(nullable = false, length = 20)
+    private String fulfillmentType = "PICKUP"; // PICKUP, DELIVERY
+
+    @Column(nullable = false, length = 20)
+    private String source = "POS"; // POS, ONLINE
+
+    @Column(length = 30)
+    private String paymentMethod;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime orderDate = LocalDateTime.now();
 
