@@ -31,4 +31,5 @@ public class ProductDTO {
 
     private String imageUrl;
     private Boolean isActive;
+    private Integer stockQuantity; // total across all inventory locations, computed on read
 }

@@ -5,12 +5,16 @@ import com.pos2w.entity.Category;
 import com.pos2w.entity.Product;
 import com.pos2w.exception.ResourceNotFoundException;
 import com.pos2w.repository.CategoryRepository;
+import com.pos2w.repository.InventoryRepository;
 import com.pos2w.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 
 @Service
 @RequiredArgsConstructor
@@ -18,6 +22,8 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final FileStorageService fileStorageService;
+    private final InventoryRepository inventoryRepository;
 
     public Page<ProductDTO> getAll(String search, Pageable pageable) {
         Page<Product> products = (search != null && !search.isBlank())
@@ -52,6 +58,17 @@ public class ProductService {
     }
 
     @Transactional
+    public ProductDTO uploadImage(Long id, MultipartFile file) throws IOException {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product", id));
+        if (product.getImageUrl() != null) {
+            fileStorageService.deleteFile(product.getImageUrl());
+        }
+        product.setImageUrl(fileStorageService.storeProductImage(file));
+        return toDTO(productRepository.save(product));
+    }
+
+    @Transactional
     public void delete(Long id) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product", id));
@@ -66,7 +83,10 @@ public class ProductService {
         product.setDescription(dto.getDescription());
         product.setUnitPrice(dto.getUnitPrice());
         product.setCostPrice(dto.getCostPrice());
-        product.setImageUrl(dto.getImageUrl());
+        // Only overwrite imageUrl when explicitly provided (null means "no change")
+        if (dto.getImageUrl() != null) {
+            product.setImageUrl(dto.getImageUrl());
+        }
         if (dto.getCategoryId() != null) {
             Category category = categoryRepository.findById(dto.getCategoryId())
                     .orElseThrow(() -> new ResourceNotFoundException("Category", dto.getCategoryId()));
@@ -92,6 +112,7 @@ public class ProductService {
             dto.setCategoryId(p.getCategory().getId());
             dto.setCategoryName(p.getCategory().getName());
         }
+        dto.setStockQuantity(inventoryRepository.sumStockByProductId(p.getId()));
         return dto;
     }
 }

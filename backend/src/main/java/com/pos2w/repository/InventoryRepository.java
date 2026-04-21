@@ -12,4 +12,9 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
     @org.springframework.data.jpa.repository.Query(
         "SELECT i FROM Inventory i WHERE i.location.id = :locationId AND i.quantityOnHand <= i.reorderPoint")
     List<Inventory> findLowStockByLocation(@org.springframework.data.repository.query.Param("locationId") Long locationId);
+
+    @org.springframework.data.jpa.repository.Query(
+        "SELECT COALESCE(SUM(i.quantityOnHand), 0) FROM Inventory i WHERE i.product.id = :productId")
+    Integer sumStockByProductId(
+        @org.springframework.data.repository.query.Param("productId") Long productId);
 }
