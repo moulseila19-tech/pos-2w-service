@@ -12,6 +12,7 @@ import InventoryPage from './pages/InventoryPage.jsx'
 import CustomersPage from './pages/CustomersPage.jsx'
 import ReportsPage from './pages/ReportsPage.jsx'
 import BookingsPage from './pages/BookingsPage.jsx'
+import PackagesPage from './pages/PackagesPage.jsx'
 
 class ErrorBoundary extends React.Component {
   state = { error: null }
@@ -49,6 +50,7 @@ export default function App() {
               <Route path="inventory" element={<InventoryPage />} />
               <Route path="customers" element={<CustomersPage />} />
               <Route path="bookings" element={<BookingsPage />} />
+              <Route path="packages" element={<PackagesPage />} />
               <Route path="reports" element={<ReportsPage />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

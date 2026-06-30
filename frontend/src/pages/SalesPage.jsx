@@ -6,6 +6,7 @@ import {
 import { PlusOutlined, DeleteOutlined, BarcodeOutlined } from '@ant-design/icons'
 import { productService } from '../services/productService.js'
 import { saleService } from '../services/saleService.js'
+import { customerService } from '../services/customerService.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useSync } from '../context/SyncContext.jsx'
 import { PAYMENT_METHODS } from '../utils/constants.js'
@@ -24,10 +25,31 @@ export default function SalesPage() {
   const [loading, setLoading] = useState(false)
   const [searchResults, setSearchResults] = useState([])
   const [searching, setSearching] = useState(false)
+  const [customers, setCustomers] = useState([])
+  const [selectedCustomer, setSelectedCustomer] = useState(null)
+  const [customerLoyalty, setCustomerLoyalty] = useState(0)
+  const [loyaltyRedeem, setLoyaltyRedeem] = useState(0)
 
   const subtotal = cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0)
-  const total = Math.max(0, subtotal - discount)
+  const loyaltyDiscount = Math.floor((loyaltyRedeem || 0) / 100)
+  const total = Math.max(0, subtotal - discount - loyaltyDiscount)
   const change = amountTendered - total
+
+  useEffect(() => {
+    customerService.getAll({ size: 200 }).then(data => setCustomers(data.content || [])).catch(() => {})
+  }, [])
+
+  const handleCustomerChange = async (customerId) => {
+    setSelectedCustomer(customerId)
+    setLoyaltyRedeem(0)
+    if (!customerId) { setCustomerLoyalty(0); return }
+    try {
+      const c = await customerService.getById(customerId)
+      setCustomerLoyalty(c.loyaltyPoints || 0)
+    } catch {
+      setCustomerLoyalty(0)
+    }
+  }
 
   const searchProduct = async (value) => {
     if (!value) return
@@ -86,6 +108,7 @@ export default function SalesPage() {
     setLoading(true)
     const payload = {
       locationId: user.locationId,
+      customerId: selectedCustomer || undefined,
       items: cart.map(i => ({
         productId: i.productId,
         quantity: i.quantity,
@@ -93,7 +116,7 @@ export default function SalesPage() {
         discount: i.discount || 0,
       })),
       paymentMethod,
-      discountAmount: discount,
+      discountAmount: discount + loyaltyDiscount,
       amountTendered: paymentMethod === 'CASH' ? amountTendered : total,
     }
 
@@ -108,6 +131,9 @@ export default function SalesPage() {
       setCart([])
       setDiscount(0)
       setAmountTendered(0)
+      setLoyaltyRedeem(0)
+      setCustomerLoyalty(0)
+      setSelectedCustomer(null)
     } catch (err) {
       message.error(err.response?.data?.message || 'Failed to complete sale')
     } finally {
@@ -196,6 +222,32 @@ export default function SalesPage() {
       <Col xs={24} lg={10}>
         <Card title="Payment">
           <Space direction="vertical" style={{ width: '100%' }} size="middle">
+            <Select
+              placeholder="Customer (optional)"
+              allowClear showSearch
+              style={{ width: '100%' }}
+              value={selectedCustomer}
+              onChange={handleCustomerChange}
+              filterOption={(input, opt) => opt.label.toLowerCase().includes(input.toLowerCase())}
+              options={customers.map(c => ({ value: c.id, label: `${c.fullName}${c.phone ? ` · ${c.phone}` : ''}` }))}
+            />
+            {selectedCustomer && customerLoyalty > 0 && (
+              <Row justify="space-between" align="middle">
+                <Text>
+                  Loyalty: <strong>{customerLoyalty} pts</strong>
+                  <Text type="secondary"> (max ${Math.floor(customerLoyalty / 100)} off)</Text>
+                </Text>
+                <InputNumber
+                  min={0}
+                  max={customerLoyalty}
+                  step={100}
+                  value={loyaltyRedeem}
+                  onChange={v => setLoyaltyRedeem(v || 0)}
+                  addonAfter="pts"
+                  style={{ width: 140 }}
+                />
+              </Row>
+            )}
             <Row justify="space-between">
               <Text>Subtotal:</Text>
               <Text strong>${subtotal.toFixed(2)}</Text>
@@ -210,6 +262,12 @@ export default function SalesPage() {
                 style={{ width: 120 }}
               />
             </Row>
+            {loyaltyDiscount > 0 && (
+              <Row justify="space-between">
+                <Text>Loyalty Discount:</Text>
+                <Text type="success">-${loyaltyDiscount.toFixed(2)}</Text>
+              </Row>
+            )}
             <Divider style={{ margin: '8px 0' }} />
             <Row justify="space-between">
               <Title level={4} style={{ margin: 0 }}>Total:</Title>
