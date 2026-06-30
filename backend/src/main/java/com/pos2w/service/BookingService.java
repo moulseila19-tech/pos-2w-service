@@ -88,13 +88,15 @@ public class BookingService {
         return toDTO(bookingRepository.save(booking));
     }
 
+    @Transactional(readOnly = true)
     public Page<BookingDTO> getByLocation(Long locationId, LocalDate date, Pageable pageable) {
         LocalDateTime start = date.atStartOfDay();
-        LocalDateTime end = date.atTime(23, 59, 59);
+        LocalDateTime end = date.atTime(java.time.LocalTime.MAX);
         return bookingRepository.findByLocationIdAndStartTimeBetween(locationId, start, end, pageable)
                 .map(this::toDTO);
     }
 
+    @Transactional(readOnly = true)
     public BookingDTO getById(Long id) {
         return toDTO(bookingRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Booking", id)));
