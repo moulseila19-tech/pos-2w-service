@@ -117,6 +117,7 @@ export default function SalesPage() {
       })),
       paymentMethod,
       discountAmount: discount + loyaltyDiscount,
+      loyaltyPointsRedeemed: loyaltyRedeem || 0,
       amountTendered: paymentMethod === 'CASH' ? amountTendered : total,
     }
 

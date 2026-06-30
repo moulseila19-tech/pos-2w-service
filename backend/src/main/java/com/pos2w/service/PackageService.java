@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +24,7 @@ public class PackageService {
     private final CustomerPackageRepository customerPackageRepository;
     private final CustomerRepository customerRepository;
     private final SaleRepository saleRepository;
+    private final LoyaltyTransactionRepository loyaltyTransactionRepository;
 
     public Page<ServicePackageDTO> listPackages(Pageable pageable) {
         return servicePackageRepository.findByIsActiveTrue(pageable).map(this::toPackageDTO);
@@ -86,7 +88,28 @@ public class PackageService {
         int points = saleTotal.intValue(); // 1 point per $1, floor
         customer.setLoyaltyPoints(customer.getLoyaltyPoints() + points);
         customerRepository.save(customer);
+
+        LoyaltyTransaction tx = new LoyaltyTransaction();
+        tx.setCustomer(customer);
+        tx.setPointsDelta(points);
+        tx.setDescription("Earned from sale");
+        if (saleId != null) {
+            saleRepository.findById(saleId).ifPresent(tx::setSale);
+        }
+        loyaltyTransactionRepository.save(tx);
         return points;
+    }
+
+    @Transactional
+    public void recordRedemption(Customer customer, int pointsRedeemed, Long saleId) {
+        LoyaltyTransaction tx = new LoyaltyTransaction();
+        tx.setCustomer(customer);
+        tx.setPointsDelta(-pointsRedeemed);
+        tx.setDescription("Redeemed at checkout");
+        if (saleId != null) {
+            saleRepository.findById(saleId).ifPresent(tx::setSale);
+        }
+        loyaltyTransactionRepository.save(tx);
     }
 
     private ServicePackageDTO toPackageDTO(ServicePackage p) {

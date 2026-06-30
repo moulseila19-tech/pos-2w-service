@@ -32,4 +32,5 @@ public class SaleDTO {
     private BigDecimal changeAmount;
     private String status;
     private LocalDateTime saleDate;
+    private Integer loyaltyPointsRedeemed;
 }

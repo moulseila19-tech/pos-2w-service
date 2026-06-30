@@ -25,6 +25,7 @@ class PackageServiceTest {
     @Mock ServicePackageRepository servicePackageRepository;
     @Mock CustomerRepository customerRepository;
     @Mock SaleRepository saleRepository;
+    @Mock LoyaltyTransactionRepository loyaltyTransactionRepository;
 
     @InjectMocks PackageService service;
 
