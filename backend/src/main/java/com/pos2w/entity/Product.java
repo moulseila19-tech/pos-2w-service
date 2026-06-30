@@ -43,6 +43,15 @@ public class Product {
     @Column(nullable = false)
     private Boolean isActive = true;
 
+    @Column(nullable = false, length = 20)
+    private String serviceType = "PRODUCT";
+
+    @Column
+    private Integer durationMinutes;
+
+    @Column(nullable = false)
+    private Boolean isAddOn = false;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
