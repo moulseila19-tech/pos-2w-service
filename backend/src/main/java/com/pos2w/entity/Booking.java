@@ -40,7 +40,6 @@ public class Booking {
     @Column(nullable = false)
     private LocalDateTime endTime;
 
-    @Builder.Default
     @Column(nullable = false, length = 20)
     private String status = "SCHEDULED";
 

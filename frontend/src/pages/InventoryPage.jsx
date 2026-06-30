@@ -139,6 +139,7 @@ export default function InventoryPage() {
         onCancel={() => setModalOpen(false)}
         onOk={() => form.submit()}
         confirmLoading={saving}
+        destroyOnClose
         width={520}
       >
         <Form form={form} layout="vertical" onFinish={handleSave}>
