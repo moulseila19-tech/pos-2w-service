@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import {
   Table, Card, Button, Space, Input, Typography, Tag,
-  Modal, Form, InputNumber, Select, message
+  Modal, Form, InputNumber, Select, Switch, message
 } from 'antd'
 import { PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined } from '@ant-design/icons'
 import { productService } from '../services/productService.js'
@@ -76,6 +76,13 @@ export default function InventoryPage() {
   const columns = [
     { title: 'SKU', dataIndex: 'sku', key: 'sku', width: 100 },
     { title: 'Name', dataIndex: 'name', key: 'name' },
+    {
+      title: 'Type',
+      dataIndex: 'serviceType',
+      key: 'serviceType',
+      width: 100,
+      render: t => t === 'SERVICE' ? <Tag color="blue">Service</Tag> : <Tag>Product</Tag>,
+    },
     { title: 'Category', dataIndex: 'categoryName', key: 'category', render: v => v || '-' },
     { title: 'Price', dataIndex: 'unitPrice', key: 'price', render: v => `$${Number(v).toFixed(2)}` },
     { title: 'Cost', dataIndex: 'costPrice', key: 'cost', render: v => `$${Number(v).toFixed(2)}` },
@@ -146,6 +153,24 @@ export default function InventoryPage() {
           </Form.Item>
           <Form.Item name="description" label="Description">
             <Input.TextArea rows={2} />
+          </Form.Item>
+          <Form.Item name="serviceType" label="Type" initialValue="PRODUCT">
+            <Select>
+              <Select.Option value="PRODUCT">Physical Product</Select.Option>
+              <Select.Option value="SERVICE">Spa Service</Select.Option>
+            </Select>
+          </Form.Item>
+          <Form.Item noStyle shouldUpdate={(prev, cur) => prev.serviceType !== cur.serviceType}>
+            {({ getFieldValue }) =>
+              getFieldValue('serviceType') === 'SERVICE' ? (
+                <Form.Item name="durationMinutes" label="Duration (minutes)">
+                  <InputNumber min={5} max={480} step={5} style={{ width: '100%' }} />
+                </Form.Item>
+              ) : null
+            }
+          </Form.Item>
+          <Form.Item name="isAddOn" label="Add-on Service" valuePropName="checked" initialValue={false}>
+            <Switch />
           </Form.Item>
           <Form.Item name="unitPrice" label="Selling Price" rules={[{ required: true }]}>
             <InputNumber min={0} prefix="$" style={{ width: '100%' }} />
