@@ -29,6 +29,7 @@ public class SaleService {
     private final InventoryRepository inventoryRepository;
     private final PaymentRepository paymentRepository;
     private final SimpMessagingTemplate messagingTemplate;
+    private final PackageService packageService;
 
     @Transactional
     public SaleDTO create(SaleDTO dto, String username) {
@@ -84,6 +85,11 @@ public class SaleService {
         }
 
         Sale saved = saleRepository.save(sale);
+
+        if (saved.getCustomer() != null) {
+            packageService.awardLoyaltyPoints(
+                    saved.getCustomer().getId(), saved.getTotalAmount(), saved.getId());
+        }
 
         // Record payment
         Payment payment = new Payment();
