@@ -4,12 +4,14 @@ import {
   Typography, Divider, message, Modal, Tag
 } from 'antd'
 import { PlusOutlined, DeleteOutlined, BarcodeOutlined } from '@ant-design/icons'
+import axios from 'axios'
 import { productService } from '../services/productService.js'
 import { saleService } from '../services/saleService.js'
 import { customerService } from '../services/customerService.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useSync } from '../context/SyncContext.jsx'
 import { PAYMENT_METHODS } from '../utils/constants.js'
+import ReceiptTemplate from '../components/receipt/ReceiptTemplate.jsx'
 
 const { Title, Text } = Typography
 const { Search } = Input
@@ -29,6 +31,8 @@ export default function SalesPage() {
   const [selectedCustomer, setSelectedCustomer] = useState(null)
   const [customerLoyalty, setCustomerLoyalty] = useState(0)
   const [loyaltyRedeem, setLoyaltyRedeem] = useState(0)
+  const [completedSale, setCompletedSale] = useState(null)
+  const [khrRate, setKhrRate] = useState(4100)
 
   const subtotal = cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0)
   const loyaltyDiscount = Math.floor((loyaltyRedeem || 0) / 100)
@@ -37,6 +41,10 @@ export default function SalesPage() {
 
   useEffect(() => {
     customerService.getAll({ size: 200 }).then(data => setCustomers(data.content || [])).catch(() => {})
+    const token = localStorage.getItem('accessToken')
+    axios.get('/api/v1/reports/config', { headers: { Authorization: `Bearer ${token}` } })
+      .then(res => setKhrRate(res.data.khrRate || 4100))
+      .catch(() => {})
   }, [])
 
   const handleCustomerChange = async (customerId) => {
@@ -125,6 +133,7 @@ export default function SalesPage() {
       if (isOnline) {
         const sale = await saleService.create(payload)
         message.success(`Sale ${sale.saleNumber} completed!`)
+        setCompletedSale(sale)
       } else {
         await queueOperation('SALE', 'CREATE', payload)
         message.success('Sale saved offline. Will sync when online.')
@@ -135,6 +144,7 @@ export default function SalesPage() {
       setLoyaltyRedeem(0)
       setCustomerLoyalty(0)
       setSelectedCustomer(null)
+      // completedSale kept so user can print receipt; cleared on next sale start
     } catch (err) {
       message.error(err.response?.data?.message || 'Failed to complete sale')
     } finally {
@@ -204,6 +214,18 @@ export default function SalesPage() {
                   </Space>
                 </Card>
               ))}
+            </div>
+          )}
+
+          {completedSale && (
+            <div style={{ marginBottom: 16 }}>
+              <Button className="no-print" onClick={() => window.print()} style={{ marginBottom: 8 }}>
+                Print Receipt
+              </Button>
+              <Button className="no-print" style={{ marginLeft: 8 }} onClick={() => setCompletedSale(null)}>
+                New Sale
+              </Button>
+              <ReceiptTemplate sale={completedSale} khrRate={khrRate} shopName="Spa & Wellness" />
             </div>
           )}
 
