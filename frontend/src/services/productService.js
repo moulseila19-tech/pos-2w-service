@@ -7,4 +7,11 @@ export const productService = {
   create: (data) => api.post('/products', data).then(r => r.data),
   update: (id, data) => api.put(`/products/${id}`, data).then(r => r.data),
   delete: (id) => api.delete(`/products/${id}`),
+  uploadImage: (id, file) => {
+    const form = new FormData()
+    form.append('file', file)
+    return api.post(`/products/${id}/image`, form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }).then(r => r.data)
+  },
 }

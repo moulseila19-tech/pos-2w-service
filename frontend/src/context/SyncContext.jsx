@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
 import { syncService } from '../services/syncService.js'
 import { db } from '../offline/db.js'
 
@@ -8,6 +8,34 @@ export function SyncProvider({ children }) {
   const [isOnline, setIsOnline] = useState(navigator.onLine)
   const [pendingCount, setPendingCount] = useState(0)
   const [isSyncing, setIsSyncing] = useState(false)
+  const isSyncingRef = useRef(false)
+
+  const updatePendingCount = async () => {
+    try {
+      const count = await db.syncQueue.count()
+      setPendingCount(count)
+    } catch {
+      // ignore db errors
+    }
+  }
+
+  const syncPendingItems = useCallback(async () => {
+    if (isSyncingRef.current) return
+    isSyncingRef.current = true
+    setIsSyncing(true)
+    try {
+      const items = await db.syncQueue.toArray()
+      if (items.length === 0) return
+      await syncService.processBatch({ items })
+      await db.syncQueue.clear()
+      setPendingCount(0)
+    } catch (err) {
+      console.error('Sync failed:', err)
+    } finally {
+      isSyncingRef.current = false
+      setIsSyncing(false)
+    }
+  }, [])
 
   useEffect(() => {
     const handleOnline = () => {
@@ -22,44 +50,27 @@ export function SyncProvider({ children }) {
       window.removeEventListener('online', handleOnline)
       window.removeEventListener('offline', handleOffline)
     }
-  }, [])
+  }, [syncPendingItems])
 
   useEffect(() => {
-    const interval = setInterval(updatePendingCount, 10000)
     updatePendingCount()
+    const interval = setInterval(updatePendingCount, 30000)
     return () => clearInterval(interval)
   }, [])
 
-  const updatePendingCount = async () => {
-    const count = await db.syncQueue.count()
-    setPendingCount(count)
-  }
-
-  const syncPendingItems = useCallback(async () => {
-    if (isSyncing) return
-    setIsSyncing(true)
-    try {
-      const items = await db.syncQueue.toArray()
-      if (items.length === 0) return
-      await syncService.processBatch({ items })
-      await db.syncQueue.clear()
-      setPendingCount(0)
-    } catch (err) {
-      console.error('Sync failed:', err)
-    } finally {
-      setIsSyncing(false)
-    }
-  }, [isSyncing])
-
   const queueOperation = useCallback(async (entityType, operation, payload) => {
-    await db.syncQueue.add({
-      entityType,
-      operation,
-      payload,
-      createdAt: new Date().toISOString(),
-      status: 'PENDING',
-    })
-    setPendingCount(c => c + 1)
+    try {
+      await db.syncQueue.add({
+        entityType,
+        operation,
+        payload,
+        createdAt: new Date().toISOString(),
+        status: 'PENDING',
+      })
+      setPendingCount(c => c + 1)
+    } catch (err) {
+      console.error('Failed to queue operation:', err)
+    }
   }, [])
 
   return (

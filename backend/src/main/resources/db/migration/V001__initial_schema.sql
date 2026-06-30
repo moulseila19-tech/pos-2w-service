@@ -171,8 +171,8 @@ CREATE INDEX idx_payments_order ON payments(order_id);
 INSERT INTO locations (name, address) VALUES ('Main Store', 'Head Office');
 
 -- Seed: default admin user (password: admin123 — change in production)
--- bcrypt hash of 'admin123'
+-- BCrypt hash of 'admin123'
 INSERT INTO users (username, email, password_hash, full_name, role, location_id)
 VALUES ('admin', 'admin@pos2w.com',
-        '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
+        '$2a$10$Q7obiJAVPpnu/5vEpLl7..CoGRWiCPIGqxavizPBO3tbpbQ9/lA1y',
         'System Admin', 'ADMIN', 1);
