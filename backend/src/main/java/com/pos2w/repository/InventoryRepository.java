@@ -12,4 +12,12 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
     @org.springframework.data.jpa.repository.Query(
         "SELECT i FROM Inventory i WHERE i.location.id = :locationId AND i.quantityOnHand <= i.reorderPoint")
     List<Inventory> findLowStockByLocation(@org.springframework.data.repository.query.Param("locationId") Long locationId);
+
+    @org.springframework.data.jpa.repository.Query("""
+        SELECT i FROM Inventory i
+        WHERE i.quantityOnHand <= i.reorderPoint
+          AND i.reorderPoint > 0
+        ORDER BY (i.quantityOnHand - i.reorderPoint) ASC
+        """)
+    List<Inventory> findLowStock();
 }
