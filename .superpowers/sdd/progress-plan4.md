@@ -20,5 +20,9 @@ Task 6: complete (commit 5acd548)
 Task 7: complete (commit 5acd548)
   ReportsPage: 4 tabs (Sales Summary, Best Sellers, Staff Revenue, Low Stock) with RangePicker presets
 
-Final review: PENDING (running)
+Final review: COMPLETE — Spec ✅ — Merge ready
+  Important (fixed 90a72c8): @Transactional(readOnly=true) on BookingService.getByLocation + getById; LocalTime.MAX date range
+  Important (fixed 90a72c8): removed duplicate Pageable import in SaleRepository
+  Minor (noted): receipt doesn't show loyalty redemption separately
+  Minor (noted): @Builder trap on entity classes (safe today, no fix)
 Total tests: 14/14 passing
