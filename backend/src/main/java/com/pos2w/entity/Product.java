@@ -43,12 +43,14 @@ public class Product {
     @Column(nullable = false)
     private Boolean isActive = true;
 
+    @Builder.Default
     @Column(nullable = false, length = 20)
     private String serviceType = "PRODUCT";
 
     @Column
     private Integer durationMinutes;
 
+    @Builder.Default
     @Column(nullable = false)
     private Boolean isAddOn = false;
 

@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import org.mockito.ArgumentCaptor;
 
 @ExtendWith(MockitoExtension.class)
 class ProductServiceTest {
@@ -49,10 +50,14 @@ class ProductServiceTest {
         saved.setDurationMinutes(60);
         saved.setIsAddOn(false);
 
-        when(productRepository.save(any())).thenReturn(saved);
+        ArgumentCaptor<Product> captor = ArgumentCaptor.forClass(Product.class);
+        when(productRepository.save(captor.capture())).thenReturn(saved);
 
         ProductDTO result = service.create(dto);
 
+        assertThat(captor.getValue().getServiceType()).isEqualTo("SERVICE");
+        assertThat(captor.getValue().getDurationMinutes()).isEqualTo(60);
+        assertThat(captor.getValue().getIsAddOn()).isFalse();
         assertThat(result.getServiceType()).isEqualTo("SERVICE");
         assertThat(result.getDurationMinutes()).isEqualTo(60);
         assertThat(result.getIsAddOn()).isFalse();
@@ -75,11 +80,15 @@ class ProductServiceTest {
         saved.setServiceType("PRODUCT");
         saved.setIsAddOn(false);
 
-        when(productRepository.save(any())).thenReturn(saved);
+        ArgumentCaptor<Product> captor = ArgumentCaptor.forClass(Product.class);
+        when(productRepository.save(captor.capture())).thenReturn(saved);
 
         ProductDTO result = service.create(dto);
 
+        assertThat(captor.getValue().getServiceType()).isEqualTo("PRODUCT");
+        assertThat(captor.getValue().getDurationMinutes()).isNull();
         assertThat(result.getServiceType()).isEqualTo("PRODUCT");
         assertThat(result.getDurationMinutes()).isNull();
+        assertThat(result.getIsAddOn()).isFalse();
     }
 }
