@@ -28,6 +28,9 @@ dist/
 .DS_Store
 Thumbs.db
 
+# Uploads (runtime storage — use cloud/object storage in production)
+backend/uploads/
+
 # Logs
 *.log
 logs/
