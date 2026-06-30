@@ -15,6 +15,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -72,8 +74,14 @@ public class BookingService {
         return toDTO(bookingRepository.save(booking));
     }
 
+    private static final Set<String> VALID_STATUSES = Set.of(
+            "SCHEDULED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "NO_SHOW");
+
     @Transactional
     public BookingDTO updateStatus(Long id, String status) {
+        if (!VALID_STATUSES.contains(status)) {
+            throw new IllegalArgumentException("Invalid status: " + status);
+        }
         Booking booking = bookingRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Booking", id));
         booking.setStatus(status);
@@ -116,7 +124,7 @@ public class BookingService {
 
     private String generateBookingNumber() {
         return "B-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))
-                + "-" + (int) (Math.random() * 1000);
+                + "-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
     }
 
     private BookingDTO toDTO(Booking b) {
