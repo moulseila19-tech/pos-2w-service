@@ -8,6 +8,7 @@ import {
   InboxOutlined,
   TeamOutlined,
   BarChartOutlined,
+  CalendarOutlined,
   LogoutOutlined,
   UserOutlined,
   MenuFoldOutlined,
@@ -24,6 +25,7 @@ const NAV_ITEMS = [
   { key: '/orders', icon: <OrderedListOutlined />, label: 'Orders' },
   { key: '/inventory', icon: <InboxOutlined />, label: 'Inventory' },
   { key: '/customers', icon: <TeamOutlined />, label: 'Customers' },
+  { key: '/bookings', icon: <CalendarOutlined />, label: 'Bookings' },
   { key: '/reports', icon: <BarChartOutlined />, label: 'Reports' },
 ]
 
