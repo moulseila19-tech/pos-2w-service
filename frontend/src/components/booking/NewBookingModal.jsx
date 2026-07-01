@@ -51,7 +51,7 @@ export default function NewBookingModal({ open, locationId, onClose, onCreated }
   };
 
   return (
-    <Modal title="New Booking" open={open} onCancel={onClose} footer={null} destroyOnClose width={480}>
+    <Modal title="New Booking" open={open} onCancel={onClose} footer={null} destroyOnHidden width={480}>
       <Form form={form} layout="vertical" onFinish={handleSubmit}>
         <Form.Item name="productId" label="Service" rules={[{ required: true }]}>
           <Select placeholder="Select service" showSearch
