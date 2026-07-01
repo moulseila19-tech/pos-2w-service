@@ -22,8 +22,13 @@ export const authService = {
   },
 
   getUser() {
-    const raw = localStorage.getItem('user')
-    return raw ? JSON.parse(raw) : null
+    try {
+      const raw = localStorage.getItem('user')
+      return raw ? JSON.parse(raw) : null
+    } catch {
+      localStorage.clear()
+      return null
+    }
   },
 
   isAuthenticated() {

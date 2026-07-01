@@ -31,4 +31,7 @@ public class ProductDTO {
 
     private String imageUrl;
     private Boolean isActive;
+    private String serviceType;
+    private Integer durationMinutes;
+    private Boolean isAddOn;
 }

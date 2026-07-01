@@ -75,6 +75,13 @@ public class ProductService {
         if (dto.getIsActive() != null) {
             product.setIsActive(dto.getIsActive());
         }
+        if (dto.getServiceType() != null) {
+            product.setServiceType(dto.getServiceType());
+        }
+        product.setDurationMinutes(dto.getDurationMinutes());
+        if (dto.getIsAddOn() != null) {
+            product.setIsAddOn(dto.getIsAddOn());
+        }
     }
 
     private ProductDTO toDTO(Product p) {
@@ -88,6 +95,9 @@ public class ProductService {
         dto.setCostPrice(p.getCostPrice());
         dto.setImageUrl(p.getImageUrl());
         dto.setIsActive(p.getIsActive());
+        dto.setServiceType(p.getServiceType());
+        dto.setDurationMinutes(p.getDurationMinutes());
+        dto.setIsAddOn(p.getIsAddOn());
         if (p.getCategory() != null) {
             dto.setCategoryId(p.getCategory().getId());
             dto.setCategoryName(p.getCategory().getName());
